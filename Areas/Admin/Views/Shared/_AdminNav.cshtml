@@ -1,4 +1,3 @@
-cshtml
 @{
     var current = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string name) => current == name ? "active" : "";
