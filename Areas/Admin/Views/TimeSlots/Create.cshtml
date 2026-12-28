@@ -1,0 +1,104 @@
+cshtml
+@model TimeSlotGenerateViewModel
+@{
+    ViewData["Title"] = "Dodaj terminy";
+}
+
+<h1 class="h3 mb-3">Panel administratora</h1>
+<partial name="_AdminNav" />
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow-sm p-4">
+            <h2 class="h5 mb-3">Generator terminów</h2>
+            <form asp-action="Create" method="post" id="generatorForm" novalidate>
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ServiceId" class="form-label"></label>
+                    <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-select"></select>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label asp-for="DateFrom" class="form-label"></label>
+                        <input asp-for="DateFrom" class="form-control" type="date" />
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label asp-for="DateTo" class="form-label"></label>
+                        <input asp-for="DateTo" class="form-control" type="date" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-4 mb-3">
+                        <label asp-for="HourFrom" class="form-label"></label>
+                        <input asp-for="HourFrom" class="form-control" type="number" min="6" max="22" />
+                    </div>
+                    <div class="col-4 mb-3">
+                        <label asp-for="HourTo" class="form-label"></label>
+                        <input asp-for="HourTo" class="form-control" type="number" min="7" max="23" />
+                    </div>
+                    <div class="col-4 mb-3">
+                        <label asp-for="DurationMinutes" class="form-label"></label>
+                        <select asp-for="DurationMinutes" class="form-select">
+                            <option value="60">60 min</option>
+                            <option value="90">90 min</option>
+                            <option value="120">120 min</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Podgląd liczony na żywo przez JavaScript -->
+                <div id="preview" class="alert alert-info"></div>
+
+                <button type="submit" class="btn btn-success" id="generateBtn">Utwórz terminy</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Podgląd: ile terminów powstanie - przelicza się przy każdej zmianie pola
+        const form = document.getElementById('generatorForm');
+        const preview = document.getElementById('preview');
+        const button = document.getElementById('generateBtn');
+        const courtsCount = @(((SelectList)ViewBag.Services).Count() - 1);
+
+        function updatePreview() {
+            const from = new Date(form.DateFrom.value);
+            const to = new Date(form.DateTo.value);
+            const hourFrom = parseInt(form.HourFrom.value);
+            const hourTo = parseInt(form.HourTo.value);
+            const duration = parseInt(form.DurationMinutes.value);
+            const courts = form.ServiceId.value === '0' ? courtsCount : 1;
+
+            let error = '';
+            if (isNaN(from) || isNaN(to)) error = 'Wybierz obie daty.';
+            else if (to < from) error = 'Data „do” jest wcześniejsza niż „od”.';
+            else if (hourTo <= hourFrom) error = 'Godzina zamknięcia musi być późniejsza niż otwarcia.';
+
+            if (error) {
+                preview.className = 'alert alert-danger';
+                preview.textContent = '⚠ ' + error;
+                button.disabled = true;
+                return;
+            }
+
+            const days = Math.round((to - from) / 86400000) + 1;
+            const perDay = Math.floor((hourTo - hourFrom) * 60 / duration);
+            const total = days * perDay * courts;
+
+            preview.className = 'alert alert-info';
+            preview.innerHTML = `Powstanie do <strong>${total}</strong> terminów: ${days} dni × ${perDay} na dzień × ${courts} kort(y). Istniejące zostaną pominięte.`;
+            button.disabled = false;
+        }
+
+        form.addEventListener('input', updatePreview);
+        form.addEventListener('change', updatePreview);
+        updatePreview();
+    </script>
+}

@@ -1,0 +1,87 @@
+cshtml
+@model List<TimeSlot>
+@{
+    ViewData["Title"] = "Terminy – panel admina";
+    var day = (DateTime)ViewBag.Day;
+    var serviceId = (int)ViewBag.ServiceId;
+}
+
+<h1 class="h3 mb-3">Panel administratora</h1>
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <!-- Nawigacja po dniach -->
+    <div class="d-flex align-items-center gap-2">
+        <a asp-action="Index" asp-route-date="@day.AddDays(-1).ToString("yyyy-MM-dd")" asp-route-serviceId="@serviceId"
+           class="btn btn-outline-secondary btn-sm">&larr;</a>
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <input type="date" name="date" value="@day.ToString("yyyy-MM-dd")" class="form-control form-control-sm" onchange="this.form.submit()" />
+            <select name="serviceId" asp-items="ViewBag.Services" class="form-select form-select-sm" onchange="this.form.submit()"></select>
+        </form>
+        <a asp-action="Index" asp-route-date="@day.AddDays(1).ToString("yyyy-MM-dd")" asp-route-serviceId="@serviceId"
+           class="btn btn-outline-secondary btn-sm">&rarr;</a>
+    </div>
+    <a asp-action="Create" class="btn btn-success">+ Dodaj terminy</a>
+</div>
+
+<h2 class="h5 mb-3 text-capitalize">@day.ToString("dddd, dd MMMM yyyy")</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Brak terminów w tym dniu. <a asp-action="Create">Wygeneruj terminy</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Kort</th>
+                    <th>Godzina</th>
+                    <th>Stan</th>
+                    <th class="text-end">Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    var active = t.Reservations.FirstOrDefault(r =>
+                        r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Approved);
+                    <tr>
+                        <td>@t.Service?.Name</td>
+                        <td>@t.Start.ToString("HH:mm") – @t.End.ToString("HH:mm")</td>
+                        <td>
+                            @if (active != null)
+                            {
+                                <partial name="_StatusBadge" model="active.Status" />
+                            }
+                            else if (t.Start <= DateTime.Now)
+                            {
+                                <span class="badge bg-light text-muted">Minął</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success-subtle text-success">Wolny</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (!t.Reservations.Any())
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                        data-url="@Url.Action("Delete", new { id = t.Id })"
+                                        data-info="@t.Service?.Name, @t.Start.ToString("dd.MM HH:mm")">
+                                    Usuń
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<partial name="_ConfirmDeleteModal" />

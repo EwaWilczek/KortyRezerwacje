@@ -1,0 +1,50 @@
+cshtml
+@model List<Service>
+@{
+    ViewData["Title"] = "Korty – panel admina";
+    var now = DateTime.Now;
+}
+
+<h1 class="h3 mb-3">Panel administratora</h1>
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Korty (@Model.Count)</h2>
+    <a asp-action="Create" class="btn btn-success">+ Dodaj kort</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Nazwa</th>
+                <th>Opis</th>
+                <th>Cena / godz.</th>
+                <th>Przyszłe terminy</th>
+                <th class="text-end">Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@s.Name</td>
+                    <td><small class="text-muted">@s.Description</small></td>
+                    <td>@s.Price.ToString("0.00") zł</td>
+                    <td>@s.TimeSlots.Count(t => t.Start > now)</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                                data-url="@Url.Action("Delete", new { id = s.Id })"
+                                data-info="@s.Name">
+                            Usuń
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<partial name="_ConfirmDeleteModal" />

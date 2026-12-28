@@ -1,0 +1,25 @@
+cshtml
+@model Service
+@{
+    ViewData["Title"] = "Nowy kort";
+}
+
+<h1 class="h3 mb-3">Panel administratora</h1>
+<partial name="_AdminNav" />
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4">
+            <h2 class="h5 mb-3">Nowy kort</h2>
+            <form asp-action="Create" method="post" novalidate>
+                <partial name="_ServiceForm" model="Model" />
+                <button type="submit" class="btn btn-success">Dodaj kort</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,11 @@
+cshtml
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => current == name ? "active" : "";
+}
+<ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm">
+    <li class="nav-item"><a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">📊 Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Reservations")" asp-area="Admin" asp-controller="Reservations" asp-action="Index">📋 Rezerwacje</a></li>
+    <li class="nav-item"><a class="nav-link @Active("Services")" asp-area="Admin" asp-controller="Services" asp-action="Index">🎾 Korty</a></li>
+    <li class="nav-item"><a class="nav-link @Active("TimeSlots")" asp-area="Admin" asp-controller="TimeSlots" asp-action="Index">🕒 Terminy</a></li>
+</ul>

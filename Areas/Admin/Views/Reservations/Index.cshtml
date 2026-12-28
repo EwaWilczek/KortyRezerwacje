@@ -1,0 +1,73 @@
+cshtml
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Rezerwacje – panel admina";
+    var current = ViewBag.Status as ReservationStatus?;
+    var filters = new (ReservationStatus? Value, string Label)[]
+    {
+        (null, "Wszystkie"),
+        (ReservationStatus.Pending, "Oczekujące"),
+        (ReservationStatus.Approved, "Zatwierdzone"),
+        (ReservationStatus.Rejected, "Odrzucone"),
+        (ReservationStatus.Cancelled, "Anulowane")
+    };
+}
+
+<h1 class="h3 mb-3">Rezerwacje</h1>
+<partial name="_AdminNav" />
+
+<!-- Filtr statusu -->
+<div class="btn-group mb-3 flex-wrap">
+    @foreach (var f in filters)
+    {
+        <a asp-action="Index" asp-route-status="@f.Value"
+           class="btn btn-sm @(f.Value == current ? "btn-success" : "btn-outline-success")">@f.Label</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Brak rezerwacji w tej kategorii.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Kort</th>
+                    <th>Termin</th>
+                    <th>Klient</th>
+                    <th>Gracze</th>
+                    <th>Uwagi</th>
+                    <th>Status</th>
+                    <th class="text-end">Decyzja</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="text-muted">@r.Id</td>
+                        <td>@r.TimeSlot?.Service?.Name</td>
+                        <td>
+                            @r.TimeSlot?.Start.ToString("ddd dd.MM.yyyy")<br />
+                            <small class="text-muted">@r.TimeSlot?.Start.ToString("HH:mm") – @r.TimeSlot?.End.ToString("HH:mm")</small>
+                        </td>
+                        <td>@r.User?.Email<br /><small class="text-muted">tel. @r.PhoneNumber</small></td>
+                        <td>@r.PlayersCount</td>
+                        <td><small>@r.Notes</small></td>
+                        <td><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td class="text-end">
+                            @if (r.Status == ReservationStatus.Pending)
+                            {
+                                <partial name="_DecisionButtons" model="r.Id" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,95 @@
+cshtml
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Panel admina";
+    var maxCount = Model.CourtStats.Any() ? Model.CourtStats.Max(c => c.Reservations) : 1;
+}
+
+<h1 class="h3 mb-3">Panel administratora</h1>
+<partial name="_AdminNav" />
+
+<!-- Kafelki ze statystykami -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card stat-tile shadow-sm p-3 border-warning">
+            <div class="text-muted small">Do zatwierdzenia</div>
+            <div class="display-6 fw-bold text-warning">@Model.PendingCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-tile shadow-sm p-3">
+            <div class="text-muted small">Aktywne rezerwacje</div>
+            <div class="display-6 fw-bold">@Model.ActiveCount</div>
+            <div class="small text-muted">w tym dziś: @Model.TodayCount</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-tile shadow-sm p-3">
+            <div class="text-muted small">Wolne terminy</div>
+            <div class="display-6 fw-bold">@Model.FreeSlotsCount</div>
+            <div class="small text-muted">na @Model.CourtsCount kortach</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat-tile shadow-sm p-3">
+            <div class="text-muted small">Przychód (zatwierdzone)</div>
+            <div class="display-6 fw-bold">@Model.ApprovedRevenue.ToString("0") zł</div>
+            <div class="small text-muted">użytkowników: @Model.UsersCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Oczekujące rezerwacje -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Najbliższe do zatwierdzenia</strong>
+                <a asp-controller="Reservations" asp-action="Index" asp-route-status="Pending" class="small">Wszystkie →</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @if (!Model.LatestPending.Any())
+                {
+                    <li class="list-group-item text-muted">Brak rezerwacji czekających na decyzję 🎉</li>
+                }
+                @foreach (var r in Model.LatestPending)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <strong>@r.TimeSlot?.Service?.Name</strong>,
+                            @r.TimeSlot?.Start.ToString("ddd dd.MM, HH:mm")<br />
+                            <small class="text-muted">@r.User?.Email · tel. @r.PhoneNumber · graczy: @r.PlayersCount</small>
+                        </div>
+                        <partial name="_DecisionButtons" model="r.Id" />
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- Statystyki kortów -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white"><strong>Obłożenie kortów</strong></div>
+            <div class="card-body">
+                @if (!Model.CourtStats.Any())
+                {
+                    <p class="text-muted mb-0">Brak aktywnych rezerwacji.</p>
+                }
+                @foreach (var c in Model.CourtStats)
+                {
+                    var percent = c.Reservations * 100 / maxCount;
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small">
+                            <span>@c.Name</span>
+                            <span>@c.Reservations rez. · @c.Revenue.ToString("0") zł</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" style="width: @percent%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
