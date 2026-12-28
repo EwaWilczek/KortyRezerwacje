@@ -1,0 +1,14 @@
+cshtml
+@model KortyRezerwacje.Models.ReservationStatus
+@using KortyRezerwacje.Models
+@{
+    var (css, text) = Model switch
+    {
+        ReservationStatus.Pending   => ("bg-warning text-dark", "Oczekuje"),
+        ReservationStatus.Approved  => ("bg-success", "Zatwierdzona"),
+        ReservationStatus.Rejected  => ("bg-danger", "Odrzucona"),
+        ReservationStatus.Cancelled => ("bg-secondary", "Anulowana"),
+        _ => ("bg-light text-dark", Model.ToString())
+    };
+}
+<span class="badge @css">@text</span>

@@ -1,0 +1,26 @@
+cshtml
+@model KortyRezerwacje.Models.Reservation
+
+<div class="mb-3">
+    <label asp-for="PhoneNumber" class="form-label"></label>
+    <input asp-for="PhoneNumber" class="form-control" type="tel" placeholder="np. 600 123 456" />
+    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PlayersCount" class="form-label"></label>
+    <select asp-for="PlayersCount" class="form-select">
+        <option value="1">1 osoba (trening z maszyną)</option>
+        <option value="2">2 osoby (singiel)</option>
+        <option value="3">3 osoby</option>
+        <option value="4">4 osoby (debel)</option>
+    </select>
+    <span asp-validation-for="PlayersCount" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="3" maxlength="300"
+              placeholder="np. potrzebuję wypożyczyć rakiety"></textarea>
+    <span asp-validation-for="Notes" class="text-danger small"></span>
+</div>

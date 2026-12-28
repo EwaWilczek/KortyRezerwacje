@@ -1,31 +1,111 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+/* ===== Kolory motywu "kort tenisowy" ===== */
+:root {
+  --court-green: #1f5e3b;      /* ciemna zieleń - trawa / pasek menu */
+  --court-green-light: #2e7d4f;
+  --court-clay: #c8553d;       /* kolor mączki ceglanej */
+  --ball-yellow: #d4e157;      /* piłka tenisowa */
+  --bg-light: #f3f6f1;         /* tło strony */
 }
 
 html {
+  font-size: 15px;
   position: relative;
   min-height: 100%;
 }
 
+@media (min-width: 768px) {
+  html { font-size: 16px; }
+}
+
 body {
-  margin-bottom: 60px;
+  margin-bottom: 70px;
+  background-color: var(--bg-light);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* ===== Pasek menu ===== */
+.navbar-courts {
+  background: linear-gradient(90deg, var(--court-green), var(--court-green-light));
+  border-bottom: 4px solid var(--ball-yellow);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.navbar-courts .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  transition: color 0.2s;
+}
+
+.navbar-courts .nav-link:hover {
+  color: var(--ball-yellow);
+}
+
+/* ===== Przyciski w kolorach motywu ===== */
+.btn-success {
+  background-color: var(--court-green);
+  border-color: var(--court-green);
+}
+
+.btn-success:hover {
+  background-color: var(--court-green-light);
+  border-color: var(--court-green-light);
+}
+
+.btn-outline-success {
+  color: var(--court-green);
+  border-color: var(--court-green);
+}
+
+.btn-outline-success:hover {
+  background-color: var(--court-green);
+  border-color: var(--court-green);
+  color: #fff;
+}
+
+/* ===== Karty kortów ===== */
+.court-card {
+  border: none;
+  border-top: 5px solid var(--court-clay);
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.court-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+/* ===== Tabele ===== */
+.table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ===== Strona główna (hero) ===== */
+.hero {
+  background: linear-gradient(135deg, var(--court-green) 0%, var(--court-green-light) 60%, var(--court-clay) 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 4rem 2rem;
+  text-align: center;
+}
+
+.hero h1 {
+  font-weight: 800;
+}
+
+/* ===== Stopka ===== */
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 60px;
+  background-color: #fff;
+}
+
+/* ===== Fokus (dostępność) ===== */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--ball-yellow);
 }

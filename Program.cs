@@ -1,8 +1,15 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using KortyRezerwacje.Data;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
+// Język polski: daty i dni tygodnia po polsku,
+// ale liczby z kropką (żeby ceny z formularzy, np. 55.50, poprawnie się wczytywały)
+var culture = new CultureInfo("pl-PL");
+culture.NumberFormat = CultureInfo.InvariantCulture.NumberFormat;
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 // Baza danych (SQLite)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");

@@ -1,0 +1,26 @@
+cshtml
+@model List<KortyRezerwacje.Models.Service>
+@{
+    ViewData["Title"] = "Nasze korty";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Nasze korty</h1>
+    <span class="text-muted">Wybierz kort, aby zobaczyć wolne terminy</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Brak dostępnych kortów.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var service in Model)
+        {
+            <div class="col-md-6 col-lg-3">
+                <partial name="_ServiceCard" model="service" />
+            </div>
+        }
+    </div>
+}

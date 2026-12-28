@@ -1,8 +1,63 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿cshtml
+@{
+    ViewData["Title"] = "Strona główna";
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Baner powitalny -->
+<section class="hero shadow mb-5">
+    <h1 class="display-4 mb-3">🎾 Zarezerwuj kort w minutę</h1>
+    <p class="lead mb-4">4 korty: ziemne, twardy i kryta hala. Wybierz termin online – bez dzwonienia.</p>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a asp-controller="Services" asp-action="Index" class="btn btn-warning btn-lg fw-semibold px-4">
+            Zobacz korty i wolne terminy
+        </a>
+
+        @if (isLoggedIn)
+        {
+            <a asp-controller="Reservations" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                Moje rezerwacje
+            </a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg px-4">
+                Załóż konto
+            </a>
+        }
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="d-inline-block mt-4 text-warning fw-semibold">
+            ⚙ Przejdź do panelu administratora →
+        </a>
+    }
+</section>
+
+<!-- Jak to działa -->
+<h2 class="h4 text-center mb-4">Jak to działa?</h2>
+<div class="row g-4 text-center mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm p-4">
+            <div class="fs-1">1️⃣</div>
+            <h3 class="h5 mt-2">Wybierz kort</h3>
+            <p class="text-muted mb-0">Przejrzyj korty, ich nawierzchnię i cenę za godzinę.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm p-4">
+            <div class="fs-1">2️⃣</div>
+            <h3 class="h5 mt-2">Kliknij wolną godzinę</h3>
+            <p class="text-muted mb-0">Podaj telefon i liczbę graczy – rezerwacja trafia do obsługi.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm p-4">
+            <div class="fs-1">3️⃣</div>
+            <h3 class="h5 mt-2">Czekaj na potwierdzenie</h3>
+            <p class="text-muted mb-0">Status zobaczysz w „Moje rezerwacje”. Możesz go tam zmienić lub anulować.</p>
+        </div>
+    </div>
 </div>

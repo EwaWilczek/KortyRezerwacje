@@ -1,0 +1,48 @@
+cshtml
+@model KortyRezerwacje.Models.Reservation
+@{
+    ViewData["Title"] = "Edycja rezerwacji";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-4">Edycja rezerwacji</h1>
+
+        <div class="alert alert-light border">
+            <strong>🎾 @Model.TimeSlot?.Service?.Name</strong>
+            &nbsp; <partial name="_StatusBadge" model="Model.Status" />
+        </div>
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="TimeSlotId" class="form-label"></label>
+                <select asp-for="TimeSlotId" asp-items="ViewBag.Slots" class="form-select" id="slotSelect"></select>
+                <span asp-validation-for="TimeSlotId" class="text-danger small"></span>
+                <div id="slotWarning" class="form-text text-warning d-none">
+                    ⚠ Zmiana terminu oznacza, że rezerwacja wróci do statusu „Oczekuje” i admin musi ją zatwierdzić ponownie.
+                </div>
+            </div>
+
+            <partial name="_ReservationFields" model="Model" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Wróć</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Pokaż ostrzeżenie, gdy użytkownik wybierze inny termin niż obecny
+        const select = document.getElementById('slotSelect');
+        const originalValue = select.value;
+        select.addEventListener('change', function () {
+            document.getElementById('slotWarning').classList.toggle('d-none', select.value === originalValue);
+        });
+    </script>
+}

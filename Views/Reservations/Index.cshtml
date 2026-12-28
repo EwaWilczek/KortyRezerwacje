@@ -1,0 +1,96 @@
+cshtml
+@model List<KortyRezerwacje.Models.Reservation>
+@using KortyRezerwacje.Models
+@{
+    ViewData["Title"] = "Moje rezerwacje";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Moje rezerwacje</h1>
+    <a asp-controller="Services" asp-action="Index" class="btn btn-success">+ Nowa rezerwacja</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Nie masz jeszcze żadnych rezerwacji.
+        <a asp-controller="Services" asp-action="Index">Zarezerwuj kort</a>!
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Kort</th>
+                    <th>Termin</th>
+                    <th>Gracze</th>
+                    <th>Status</th>
+                    <th class="text-end">Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    var canModify = (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Approved)
+                                    && r.TimeSlot!.Start > DateTime.Now;
+                    <tr>
+                        <td>@r.TimeSlot?.Service?.Name</td>
+                        <td>
+                            @r.TimeSlot?.Start.ToString("dd.MM.yyyy")<br />
+                            <small class="text-muted">@r.TimeSlot?.Start.ToString("HH:mm") – @r.TimeSlot?.End.ToString("HH:mm")</small>
+                        </td>
+                        <td>@r.PlayersCount</td>
+                        <td><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td class="text-end">
+                            @if (canModify)
+                            {
+                                <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                        data-id="@r.Id"
+                                        data-info="@r.TimeSlot?.Service?.Name, @r.TimeSlot?.Start.ToString("dd.MM HH:mm")">
+                                    Anuluj
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<!-- Okno potwierdzenia anulowania (Bootstrap modal) -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="cancelForm" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Anulować rezerwację?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Czy na pewno chcesz anulować rezerwację: <strong id="cancelInfo"></strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Nie</button>
+                    <button type="submit" class="btn btn-danger">Tak, anuluj</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Po otwarciu okna: wstaw dane klikniętej rezerwacji i ustaw adres formularza
+        document.getElementById('cancelModal').addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            document.getElementById('cancelInfo').textContent = button.dataset.info;
+            document.getElementById('cancelForm').action = '/Reservations/Cancel/' + button.dataset.id;
+        });
+    </script>
+}

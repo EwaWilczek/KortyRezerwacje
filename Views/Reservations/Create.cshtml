@@ -1,0 +1,37 @@
+cshtml
+@model KortyRezerwacje.Models.Reservation
+@{
+    ViewData["Title"] = "Rezerwacja kortu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-4">Rezerwacja kortu</h1>
+
+        @if (Model.TimeSlot != null)
+        {
+            <div class="alert alert-success">
+                <strong>🎾 @Model.TimeSlot.Service?.Name</strong><br />
+                @Model.TimeSlot.Start.ToString("dddd, dd.MM.yyyy") &nbsp;|&nbsp;
+                @Model.TimeSlot.Start.ToString("HH:mm") – @Model.TimeSlot.End.ToString("HH:mm")<br />
+                Cena: @Model.TimeSlot.Service?.Price.ToString("0.00") zł
+            </div>
+        }
+
+        <form asp-action="Create" method="post" id="reservationForm" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="TimeSlotId" />
+
+            <partial name="_ReservationFields" model="Model" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">Zarezerwuj</button>
+                <a asp-controller="Services" asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
