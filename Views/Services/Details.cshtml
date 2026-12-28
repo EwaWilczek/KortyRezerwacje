@@ -2,9 +2,8 @@ cshtml
 @model KortyRezerwacje.Models.Service
 @{
     ViewData["Title"] = Model.Name;
-    var freeSlots = (List<KortyRezerwacje.Models.TimeSlot>)ViewBag.FreeSlots;
-    // Grupujemy terminy po dniu, żeby pokazać je dzień po dniu
-    var days = freeSlots.GroupBy(s => s.Start.Date);
+    var dayCounts = (Dictionary<DateTime, int>)ViewBag.DayCounts;
+    var firstDayWithSlots = dayCounts.FirstOrDefault(d => d.Value > 0).Key;
 }
 
 <a asp-action="Index" class="btn btn-link px-0 mb-3">&larr; Wróć do listy kortów</a>
@@ -17,25 +16,63 @@ cshtml
     </div>
 </div>
 
-<h2 class="h4 mb-3">Wolne terminy</h2>
-
-@if (!freeSlots.Any())
-{
-    <div class="alert alert-warning">Brak wolnych terminów na ten kort. Zajrzyj później!</div>
-}
-else
-{
-    @foreach (var day in days)
+<h2 class="h4 mb-3">1. Wybierz dzień</h2>
+<div class="d-flex flex-wrap gap-2 mb-4" id="dayButtons">
+    @foreach (var (day, count) in dayCounts)
     {
-        <h3 class="h6 text-uppercase text-muted mt-4">@day.Key.ToString("dddd, dd.MM.yyyy")</h3>
-        <div class="d-flex flex-wrap gap-2">
-            @foreach (var slot in day)
-            {
-                <a asp-controller="Reservations" asp-action="Create" asp-route-slotId="@slot.Id"
-                   class="btn btn-outline-success">
-                    @slot.Start.ToString("HH:mm") – @slot.End.ToString("HH:mm")
-                </a>
-            }
-        </div>
+        <button type="button" class="btn day-btn @(count > 0 ? "btn-outline-success" : "btn-outline-secondary")"
+                data-date="@day.ToString("yyyy-MM-dd")" @(count == 0 ? "disabled" : "")>
+            <span class="d-block small text-capitalize">@day.ToString("ddd")</span>
+            <span class="d-block fw-bold">@day.ToString("dd.MM")</span>
+            <span class="d-block small">@(count > 0 ? $"{count} wolnych" : "brak")</span>
+        </button>
     }
+</div>
+
+<h2 class="h4 mb-3">2. Wybierz godzinę</h2>
+<div id="slotsContainer" class="d-flex flex-wrap gap-2">
+    <span class="text-muted">Wybierz dzień powyżej.</span>
+</div>
+
+@section Scripts {
+    <script>
+        const serviceId = @Model.Id;
+        const container = document.getElementById('slotsContainer');
+        const buttons = document.querySelectorAll('.day-btn');
+
+        // AJAX: pobierz wolne godziny wybranego dnia z serwera (bez przeładowania strony)
+        async function loadSlots(date) {
+            container.innerHTML = '<div class="spinner-border text-success" role="status"></div>';
+
+            try {
+                const response = await fetch(`/Services/FreeSlots/${serviceId}?date=${date}`);
+                if (!response.ok) throw new Error('Błąd serwera');
+                const slots = await response.json();
+
+                if (slots.length === 0) {
+                    container.innerHTML = '<div class="alert alert-warning mb-0">Brak wolnych godzin w tym dniu.</div>';
+                    return;
+                }
+
+                container.innerHTML = slots.map(s =>
+                    `<a href="/Reservations/Create?slotId=${s.id}" class="btn btn-outline-success">${s.start} – ${s.end}</a>`
+                ).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="alert alert-danger mb-0">Nie udało się pobrać terminów. Spróbuj ponownie.</div>';
+            }
+        }
+
+        // Kliknięcie dnia: podświetl go i załaduj godziny
+        buttons.forEach(btn => btn.addEventListener('click', function () {
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadSlots(btn.dataset.date);
+        }));
+
+        // Na start: od razu pokaż pierwszy dzień z wolnymi terminami
+        @if (firstDayWithSlots != default)
+        {
+            <text>document.querySelector('[data-date="@firstDayWithSlots.ToString("yyyy-MM-dd")"]').click();</text>
+        }
+    </script>
 }
